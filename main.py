@@ -94,38 +94,36 @@ army = army.dropna()
 army['Year'] = pd.to_numeric(army['Year'])
 
 army = army[~army['Country'].isin(['unknown supplier(s)', 'Europe', 'Middle East', 'Africa', 'Americas', 'Asia', 'Oceania', 'World'])]
-# ==========================================
-# HISTORIA 1: EL NEGOCIO DE LA GUERRA (Exportadores)
-# ==========================================
 
-# 1. Preparación de datos: Agrupamos por país y sumamos todas sus exportaciones de la década
-# Luego las ordenamos y nos quedamos con el Top 10
+#-----------------------------------------------------------------------
+# First History: The bussiness of the war.
+
 top_exporters = (army.groupby('Country')['ExportValue']
-                 .sum()                       # Sumamos la década
-                 .sort_values(ascending=True) # Ascendente para que el #1 quede arriba en la gráfica
-                 .tail(10))                   # Nos quedamos los 10 con más volumen
+                 .sum()                       
+                 .sort_values(ascending=True) 
+                 .tail(10))                   
 
-# ==========================================
-# GRÁFICO 1.1: BARRAS HORIZONTALES (Top 10)
-# ==========================================
+
+# TOP 10 Exporters
 fig1, ax1 = plt.subplots(figsize=(10, 6))
-# Dibujamos las barras horizontales con un verde sólido
+
 barras = ax1.barh(y=top_exporters.index, width=top_exporters.values, 
                   color='#2ca02c', alpha=0.9, height=0.6)
-# El toque "pro": Ponemos los números exactos al final de cada barra
+
+
 ax1.bar_label(barras, fmt='%d', padding=5, color='#333333', fontsize=10, weight='bold')
-# Estilismo y limpieza visual
-ax1.set_title("Los 10 'Señores de la Guerra'\n(Billonés de SIPRI TIV Exportados: 2012-2022)", 
+
+ax1.set_title("The 10 'Lords of the war' 2012-2022", 
              fontsize=16, weight='bold', loc='left', pad=20)
-ax1.set_xlabel("Volumen Total Exportado", fontsize=11, color='gray')
-# Limpiamos todos los bordes para un look minimalista
+ax1.set_xlabel("Total exports", fontsize=11, color='gray')
+
 for spine in ['top', 'right', 'bottom']:
     ax1.spines[spine].set_visible(False)
 ax1.spines['left'].set_color('lightgray')
-# Quitamos también las marcas del eje X (ya que tenemos los números en las barras no nos hacen falta)
+
 ax1.set_xticks([])
 plt.tight_layout()
-plt.savefig('grafico_1_barras_exportadores.png', dpi=300, bbox_inches='tight')
+plt.savefig('q1_exports.png', dpi=300, bbox_inches='tight')
 # ==========================================
 # GRÁFICO 1.2: SCATTER PLOT SEABORN (Esfuerzo Interno vs Ventas, Top 5)
 # ==========================================
@@ -157,3 +155,5 @@ ax2.legend(bbox_to_anchor=(1.05, 1), loc='upper left', frameon=False)
 ax2.grid(True, linestyle='--', alpha=0.3)
 plt.tight_layout()
 plt.savefig('grafico_2_scatter_esfuerzo_vs_ventas.png', dpi=300, bbox_inches='tight')
+
+#-------------------------------------------------------------
