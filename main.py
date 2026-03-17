@@ -126,8 +126,7 @@ plt.tight_layout()
 plt.savefig('q1_exports.png', dpi=300, bbox_inches='tight')
 
 
-# Exports vs expedienture
-
+# Expo
 top_10_nombres = top_exporters.tail(10).index.tolist()
 army_top10 = army[army['Country'].isin(top_10_nombres)].copy()
 fig2, ax2 = plt.subplots(figsize=(10, 6))
@@ -144,7 +143,7 @@ sns.scatterplot(
     ax=ax2,
 
 )
-# 4. Estilismo
+
 ax2.set_title("GDP vs Export (2012-2022)", 
               fontsize=16, weight='bold', loc='left', pad=15)
 ax2.set_xlabel("Military Expenditure (% GDP Aprox)", fontsize=11, weight='bold')
@@ -168,7 +167,6 @@ dependency_data = army.groupby('Country').agg(
 top_spenders = dependency_data.sort_values(by='Total_Expended', ascending=False).head(15)
 top_spenders = top_spenders.sort_values(by='Total_Expended', ascending=True)
 
-# --- Side-by-Side Horizontal Bar Chart ---
 fig, axes = plt.subplots(1, 2, figsize=(14, 8), sharey=True)
 fig.suptitle("The Defense Dependency: Military Expenditure vs. Arms Imports (2012-2022)", 
              fontsize=18, weight='bold', y=0.98)
@@ -177,14 +175,13 @@ fig.suptitle("The Defense Dependency: Military Expenditure vs. Arms Imports (201
 axes[0].barh(top_spenders['Country'], top_spenders['Total_Expended'], color='#c9302c', alpha=0.8)
 axes[0].set_title("Total Military Expenditure", fontsize=14, weight='bold', color='#c9302c')
 axes[0].set_xlabel("Money Expended", fontsize=11)
-axes[0].invert_xaxis()  # Invert X axis so bars go from middle to left
+axes[0].invert_xaxis()
 
 # Panel 2 (Right): Total Arms Imports
 axes[1].barh(top_spenders['Country'], top_spenders['Total_Imports'], color='#337ab7', alpha=0.8)
 axes[1].set_title("Total Arms Imports", fontsize=14, weight='bold', color='#337ab7')
 axes[1].set_xlabel("Import Value (TIV)", fontsize=11)
 
-# Styling and cleaning up the axes
 for ax in axes:
     ax.spines['top'].set_visible(False)
     ax.spines['bottom'].set_visible(False)
@@ -192,39 +189,33 @@ for ax in axes:
     ax.spines['right'].set_visible(False)
     ax.grid(True, axis='x', linestyle='--', alpha=0.3)
     ax.tick_params(axis='y', labelsize=12) 
-    plt.setp(ax.get_yticklabels(), weight='bold') # La forma correcta de poner la negrita
+    plt.setp(ax.get_yticklabels(), weight='bold')
 
-# Adjust layout so the country names in the middle have enough space
 plt.subplots_adjust(wspace=0.05) 
 plt.savefig('q2_defense_dependency.png', dpi=300, bbox_inches='tight')
 
 #-----------------------------------------------------------------------
 # Third History: The Peace and Spending Quadrants
-# Question 3: Does higher military spending correlate with less peace globally?
+# Question 3: Does higher military spending guarantee a more peaceful country?
 
 import plotly.express as px
 
-# 1. Agrupamos los datos: Hacemos la media de la década (2012-2022) para cada país.
-# Así tenemos una "foto resumen" de los 10 años en un solo punto por país.
 q3_data = army.groupby('Country').agg(
     Avg_Expended=('Money Expended', 'mean'),
     Avg_GPI=('GPI', 'mean'),    
-    Avg_Imports=('ImportValue', 'mean') # Lo guardamos para mostrarlo al pasar el ratón
+    Avg_Imports=('ImportValue', 'mean')
 ).reset_index()
 
-# Limpiamos países que no tengan datos de GPI o Gasto para que no salgan errores
 q3_data = q3_data.dropna(subset=['Avg_Expended', 'Avg_GPI'])
 
-# Calculamos las medias globales para dibujar los cuadrantes
 media_gasto_global = q3_data['Avg_Expended'].mean()
 media_gpi_global = q3_data['Avg_GPI'].mean()
 
-# 2. Creamos el Scatter Plot estático y limpio
 fig_scatter = px.scatter(
     q3_data,
     x="Avg_GPI",
     y="Avg_Expended",
-    hover_name="Country", # El nombre del país sale al pasar el ratón
+    hover_name="Country",
     hover_data={
         "Avg_GPI": ':.2f',
         "Avg_Expended": ':.2f',
@@ -238,12 +229,8 @@ fig_scatter = px.scatter(
     template="plotly_white"
 )
 
-
-
-# Pintamos los puntos de un color neutro para que se vea limpio
 fig_scatter.update_traces(marker=dict(size=10, color='#337ab7', line=dict(width=1, color='DarkSlateGrey')))
 
-# 4. Guardamos el archivo interactivo
 fig_scatter.write_html("q3_peace_scatter_quadrants.html")
 print("Interactive scatter plot saved as 'q3_peace_scatter_quadrants.html'")
 
